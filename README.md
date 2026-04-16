@@ -18,11 +18,26 @@ A lightweight macOS eye-break reminder. Every 45 minutes it blurs your screen an
 - macOS (with Xcode Command Line Tools for Swift compiler)
 - Python 3 with `Pillow` (installed automatically by `install.sh`)
 
+## Repository structure
+
+```
+break-reminder/
+├── src/
+│   ├── menubar.swift       # Swift menu bar app (compiled binary gitignored)
+│   └── break_reminder.py   # Python fullscreen overlay
+├── scripts/
+│   ├── install.sh          # Installs deps, compiles, registers launchd agent
+│   └── uninstall.sh        # Removes launchd agent and kills processes
+├── requirements.txt
+├── README.md
+└── LICENSE
+```
+
 ## Setup
 
 ```bash
 cd break-reminder
-./install.sh
+./scripts/install.sh
 ```
 
 This installs Python dependencies, compiles the native menu bar binary, creates a launchd entry, and starts the reminder immediately. It will auto-run on every login.
@@ -31,8 +46,8 @@ This installs Python dependencies, compiles the native menu bar binary, creates 
 
 ```bash
 pip3 install -r requirements.txt
-swiftc menubar.swift -o menubar
-PYTHON_PATH=$(which python3) SCRIPT_PATH=$PWD/break_reminder.py ./menubar
+swiftc src/menubar.swift -o src/menubar
+PYTHON_PATH=$(which python3) SCRIPT_PATH=$PWD/src/break_reminder.py ./src/menubar
 ```
 
 ## Menu bar
@@ -48,7 +63,7 @@ PYTHON_PATH=$(which python3) SCRIPT_PATH=$PWD/break_reminder.py ./menubar
 ## Uninstall
 
 ```bash
-./uninstall.sh
+./scripts/uninstall.sh
 ```
 
 ## Permissions

@@ -1,15 +1,15 @@
 #!/bin/bash
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/com.user.breakreminder.plist"
 PYTHON=$(which python3)
 
 echo "Installing Python dependencies..."
-pip3 install -r "$SCRIPT_DIR/requirements.txt" --quiet
+pip3 install -r "$REPO_ROOT/requirements.txt" --quiet
 
 echo "Compiling menu bar binary..."
-swiftc "$SCRIPT_DIR/menubar.swift" -o "$SCRIPT_DIR/menubar"
+swiftc "$REPO_ROOT/src/menubar.swift" -o "$REPO_ROOT/src/menubar"
 
 echo "Creating launchd plist..."
 cat > "$PLIST" <<EOF
@@ -22,14 +22,14 @@ cat > "$PLIST" <<EOF
   <string>com.user.breakreminder</string>
   <key>ProgramArguments</key>
   <array>
-    <string>$SCRIPT_DIR/menubar</string>
+    <string>$REPO_ROOT/src/menubar</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PYTHON_PATH</key>
     <string>$PYTHON</string>
     <key>SCRIPT_PATH</key>
-    <string>$SCRIPT_DIR/break_reminder.py</string>
+    <string>$REPO_ROOT/src/break_reminder.py</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>
