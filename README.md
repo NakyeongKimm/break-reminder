@@ -5,7 +5,7 @@ A lightweight macOS eye-break reminder. Every 45 minutes it blurs your screen an
 ## Features
 
 - **Menu bar icon** — shows `👀 Xm` counting down to the next break; click to open menu
-- **Fullscreen blur overlay** — live screenshot with Gaussian blur + darkening
+- **Fullscreen dark overlay** — solid black screen covering the entire display
 - **Animated ring countdown** — 45-second visual timer on the overlay
 - **Skip button** — dismiss the overlay early if needed
 - **Adjustable interval** — click `👀` → *Set Interval…* to change how often breaks trigger (persisted across restarts)
@@ -65,14 +65,6 @@ PYTHON_PATH=$(which python3) SCRIPT_PATH=$PWD/src/break_reminder.py ./src/menuba
 ```bash
 ./scripts/uninstall.sh
 ```
-
-## Permissions
-
-The first time the break overlay appears, macOS may prompt for **Screen Recording** permission — needed for the blur effect. Grant it in:
-
-> System Settings → Privacy & Security → Screen Recording
-
-Without it the overlay still works but shows a solid dark screen instead of blurred.
 
 ## Logs
 

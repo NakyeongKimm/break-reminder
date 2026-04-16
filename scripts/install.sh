@@ -3,10 +3,21 @@ set -e
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/com.user.breakreminder.plist"
-PYTHON=$(which python3)
+# Prefer a Python >= 3.9 that isn't the broken Xcode stub
+PYTHON=""
+for candidate in \
+    "$HOME/miniconda/bin/python3" \
+    "$HOME/miniconda3/bin/python3" \
+    "$HOME/opt/miniconda3/bin/python3" \
+    "$(which python3)"; do
+    [[ -x "$candidate" ]] || continue
+    ver=$("$candidate" -c "import sys; print(sys.version_info >= (3,9))" 2>/dev/null)
+    [[ "$ver" == "True" ]] && { PYTHON="$candidate"; break; }
+done
+[[ -z "$PYTHON" ]] && { echo "Python 3.9+ not found"; exit 1; }
 
 echo "Installing Python dependencies..."
-pip3 install -r "$REPO_ROOT/requirements.txt" --quiet
+"$PYTHON" -m pip install -r "$REPO_ROOT/requirements.txt" --quiet
 
 echo "Compiling menu bar binary..."
 swiftc "$REPO_ROOT/src/menubar.swift" -o "$REPO_ROOT/src/menubar"

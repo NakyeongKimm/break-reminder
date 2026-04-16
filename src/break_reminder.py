@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Eye break overlay — called by the menu bar app with --break."""
 
-import os
 import sys
-import subprocess
-import tempfile
 import tkinter as tk
 
 BREAK_DURATION = 45  # seconds
@@ -19,33 +16,55 @@ except ImportError:
 def blurred_screenshot(w, h):
     if not HAS_PIL:
         return None
-    tmp = tempfile.mktemp(suffix=".png")
     try:
-        subprocess.run(["screencapture", "-x", tmp], check=True, capture_output=True)
-        img = Image.open(tmp).resize((w, h), Image.LANCZOS)
+        from PIL import ImageGrab
+        img = ImageGrab.grab()
+        img = img.resize((w, h), Image.LANCZOS)
         blurred = img.filter(ImageFilter.GaussianBlur(radius=30))
         dark = Image.new("RGB", (w, h), (0, 0, 0))
         return ImageTk.PhotoImage(Image.blend(blurred, dark, alpha=0.55))
     except Exception:
         return None
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
+
+
+
+def _raise_window_level():
+    try:
+        from AppKit import NSApp, NSApplication, NSScreen
+        import Quartz
+        NSApplication.sharedApplication()
+        NSApp.setActivationPolicy_(0)
+        NSApp.activateIgnoringOtherApps_(True)
+        full_frame = NSScreen.mainScreen().frame()
+        for win in NSApp.windows():
+            win.setLevel_(Quartz.kCGScreenSaverWindowLevel)
+            win.setFrame_display_(full_frame, True)
+    except Exception:
+        pass
 
 
 def show_break():
     root = tk.Tk()
     root.title("Break Time")
 
-    root.attributes("-fullscreen", True)
-    root.attributes("-topmost", True)
+    root.withdraw()
+    root.update_idletasks()
+
+    sw = root.winfo_screenwidth()
+    sh = root.winfo_screenheight()
+
+    root.geometry(f"{sw}x{sh}+0+0")
     root.overrideredirect(True)
     root.configure(bg="#0d0d0d")
     root.protocol("WM_DELETE_WINDOW", lambda: None)
 
-    root.update_idletasks()
-    sw = root.winfo_width()
-    sh = root.winfo_height()
+    root.deiconify()
+    root.update()
+
+    _raise_window_level()
+    root.lift()
+    root.focus_force()
+    root.attributes("-topmost", True)
 
     canvas = tk.Canvas(root, width=sw, height=sh,
                        highlightthickness=0, bg="#0d0d0d")
